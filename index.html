@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>AuraNotifier — Launching Roblox Server</title>
+  <title>Ryoshi — Launching Roblox Server</title>
   <style>
     * {
       box-sizing: border-box;
@@ -29,7 +29,7 @@
       border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 24px;
       padding: 40px 28px;
-      max-width: 420px;
+      max-width: 440px;
       width: 100%;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(6, 182, 212, 0.12);
       backdrop-filter: blur(12px);
@@ -56,7 +56,7 @@
       font-size: 15px;
       color: #94a3b8;
       line-height: 1.5;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .btn {
       display: flex;
@@ -82,7 +82,15 @@
     .hint {
       margin-top: 18px;
       font-size: 13px;
-      color: #64748b;
+      color: #94a3b8;
+      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .hint b {
+      color: #e2e8f0;
     }
   </style>
 </head>
@@ -96,7 +104,9 @@
       <span>🎮 Launch Official Roblox App</span>
     </button>
 
-    <div class="hint">Click <b>Allow / Open</b> if your browser prompts.</div>
+    <div class="hint" id="hintBox">
+      💡 <b>First time on PC?</b> Tick <b>"Always allow kishanlive.github.io"</b> then click <b>"Open Roblox Game Client"</b> — next time it will join automatically!
+    </div>
   </div>
 
   <script>
@@ -106,9 +116,14 @@
 
     const isAndroid = /android/i.test(navigator.userAgent);
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isMobile = isAndroid || isIOS;
 
     const protocolUrl = 'roblox://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId;
     const androidIntentUrl = 'intent://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId + '#Intent;scheme=roblox;package=com.roblox.client;end';
+
+    if (isMobile) {
+      document.getElementById('hintBox').innerHTML = 'Tap <b>Allow / Open</b> if your browser prompts.';
+    }
 
     function getTargetUrl() {
       if (isAndroid) {
@@ -135,16 +150,31 @@
       console.log('Auto-launch waiting for user tap');
     }
 
-    // Auto-close page when user switches to Roblox or after launch
-    window.addEventListener('blur', function() {
-      setTimeout(function() {
+    if (isMobile) {
+      // Mobile has no "Always allow" checkbox prompt; close cleanly after switching apps
+      window.addEventListener('blur', function() {
+        setTimeout(function() {
+          try { window.close(); } catch (e) {}
+        }, 600);
+      });
+      setTimeout(() => {
         try { window.close(); } catch (e) {}
-      }, 500);
-    });
-
-    setTimeout(() => {
-      try { window.close(); } catch (e) {}
-    }, 1800);
+      }, 2500);
+    } else {
+      // On PC: NEVER close on 'blur' (the "Open Roblox Game Client?" popup fires blur!)
+      // Give first-time users plenty of time to tick "Always allow" and click "Open Roblox Game Client".
+      // Only auto-close if the browser tab actually loses visibility (Roblox launched) or after 20s.
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+          setTimeout(function() {
+            try { window.close(); } catch (e) {}
+          }, 1000);
+        }
+      });
+      setTimeout(() => {
+        try { window.close(); } catch (e) {}
+      }, 20000);
+    }
   </script>
 </body>
 </html>

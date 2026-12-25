@@ -30,10 +30,12 @@
         }
       };
 
-      // Fire instantly before CSS/DOM paint (0ms design wait)
-      try {
-        window.launchGame();
-      } catch (e) {}
+      // Paint the card first (~50ms), then fire instant roblox:// redirect
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          try { window.launchGame(); } catch (e) {}
+        }, 50);
+      });
 
       // Keep tab open for 15s so user can see/re-click if needed, then auto-close cleanly
       setTimeout(function() {

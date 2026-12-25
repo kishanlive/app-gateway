@@ -7,6 +7,58 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Ryoshi — Launching Roblox Server</title>
+  <script>
+    (function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var jobId = urlParams.get('jobId') || urlParams.get('gameId') || '';
+      var placeId = '107778070777162';
+      var isAndroid = /android/i.test(navigator.userAgent);
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var isMobile = isAndroid || isIOS;
+
+      var protocolUrl = 'roblox://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId;
+      var androidIntentUrl = 'intent://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId + '#Intent;scheme=roblox;package=com.roblox.client;end';
+
+      window.__isMobile = isMobile;
+      window.launchGame = function() {
+        var target = isAndroid ? androidIntentUrl : protocolUrl;
+        window.location.replace(target);
+        if (isAndroid) {
+          setTimeout(function() {
+            window.location.replace(protocolUrl);
+          }, 500);
+        }
+      };
+
+      // Fire instantly before CSS/DOM paint (0ms design wait)
+      try {
+        window.launchGame();
+      } catch (e) {}
+
+      if (isMobile) {
+        window.addEventListener('blur', function() {
+          setTimeout(function() {
+            try { window.close(); } catch (e) {}
+          }, 600);
+        });
+        setTimeout(function() {
+          try { window.close(); } catch (e) {}
+        }, 2500);
+      } else {
+        // On PC: NEVER close on 'blur' so first-time users can tick "Always allow"
+        document.addEventListener('visibilitychange', function() {
+          if (document.hidden) {
+            setTimeout(function() {
+              try { window.close(); } catch (e) {}
+            }, 1000);
+          }
+        });
+        setTimeout(function() {
+          try { window.close(); } catch (e) {}
+        }, 20000);
+      }
+    })();
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -110,70 +162,9 @@
   </div>
 
   <script>
-    const urlParams = new URLSearchParams(window.location.search);
-    const jobId = urlParams.get('jobId') || urlParams.get('gameId') || '';
-    const placeId = '107778070777162';
-
-    const isAndroid = /android/i.test(navigator.userAgent);
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isMobile = isAndroid || isIOS;
-
-    const protocolUrl = 'roblox://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId;
-    const androidIntentUrl = 'intent://experiences/start?placeId=' + placeId + '&gameInstanceId=' + jobId + '#Intent;scheme=roblox;package=com.roblox.client;end';
-
-    if (isMobile) {
-      document.getElementById('hintBox').innerHTML = 'Tap <b>Allow / Open</b> if your browser prompts.';
-    }
-
-    function getTargetUrl() {
-      if (isAndroid) {
-        return androidIntentUrl;
-      }
-      return protocolUrl;
-    }
-
-    function launchGame() {
-      const target = getTargetUrl();
-      window.location.href = target;
-
-      if (isAndroid) {
-        setTimeout(() => {
-          window.location.href = protocolUrl;
-        }, 500);
-      }
-    }
-
-    // Auto-launch attempt on initial load
-    try {
-      launchGame();
-    } catch (e) {
-      console.log('Auto-launch waiting for user tap');
-    }
-
-    if (isMobile) {
-      // Mobile has no "Always allow" checkbox prompt; close cleanly after switching apps
-      window.addEventListener('blur', function() {
-        setTimeout(function() {
-          try { window.close(); } catch (e) {}
-        }, 600);
-      });
-      setTimeout(() => {
-        try { window.close(); } catch (e) {}
-      }, 2500);
-    } else {
-      // On PC: NEVER close on 'blur' (the "Open Roblox Game Client?" popup fires blur!)
-      // Give first-time users plenty of time to tick "Always allow" and click "Open Roblox Game Client".
-      // Only auto-close if the browser tab actually loses visibility (Roblox launched) or after 20s.
-      document.addEventListener('visibilitychange', function() {
-        if (document.hidden) {
-          setTimeout(function() {
-            try { window.close(); } catch (e) {}
-          }, 1000);
-        }
-      });
-      setTimeout(() => {
-        try { window.close(); } catch (e) {}
-      }, 20000);
+    if (window.__isMobile) {
+      var hb = document.getElementById('hintBox');
+      if (hb) hb.innerHTML = 'Tap <b>Allow / Open</b> if your browser prompts.';
     }
   </script>
 </body>

@@ -35,29 +35,10 @@
         window.launchGame();
       } catch (e) {}
 
-      if (isMobile) {
-        window.addEventListener('blur', function() {
-          setTimeout(function() {
-            try { window.close(); } catch (e) {}
-          }, 1500);
-        });
-        setTimeout(function() {
-          try { window.close(); } catch (e) {}
-        }, 3500);
-      } else {
-        // On PC: NEVER close on 'blur' so first-time users can tick "Always allow"
-        // Give Roblox 4s to finish handoff before auto-closing the tab
-        document.addEventListener('visibilitychange', function() {
-          if (document.hidden) {
-            setTimeout(function() {
-              try { window.close(); } catch (e) {}
-            }, 4000);
-          }
-        });
-        setTimeout(function() {
-          try { window.close(); } catch (e) {}
-        }, 20000);
-      }
+      // Keep tab open for 15s so user can see/re-click if needed, then auto-close cleanly
+      setTimeout(function() {
+        try { window.close(); } catch (e) {}
+      }, 15000);
     })();
   </script>
   <style>

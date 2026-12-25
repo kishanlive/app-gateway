@@ -39,18 +39,19 @@
         window.addEventListener('blur', function() {
           setTimeout(function() {
             try { window.close(); } catch (e) {}
-          }, 600);
+          }, 1500);
         });
         setTimeout(function() {
           try { window.close(); } catch (e) {}
-        }, 2500);
+        }, 3500);
       } else {
         // On PC: NEVER close on 'blur' so first-time users can tick "Always allow"
+        // Give Roblox 4s to finish handoff before auto-closing the tab
         document.addEventListener('visibilitychange', function() {
           if (document.hidden) {
             setTimeout(function() {
               try { window.close(); } catch (e) {}
-            }, 1000);
+            }, 4000);
           }
         });
         setTimeout(function() {
